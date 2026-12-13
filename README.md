@@ -1,263 +1,105 @@
 # CONVERA AI
 
-### Many Agents. One Intelligence.
+**Many agents. One intelligence.**
 
-An adaptive multi-agent autonomous research platform that coordinates six specialized AI agents to plan, research, analyze, verify, and synthesize evidence-backed research reports.
+Ask a research question and six AI agents work on it together: one plans, two go searching (the web and scholarly papers), one pulls out the claims, one checks them against each other, and one writes the report. You watch each step happen live.
 
----
+**Live site:** https://convera-ai-nine.vercel.app
+(No account needed. Open it and use *Try it now*. The server sleeps when nobody is around, so the very first request can take a few seconds.)
 
-## Overview
+![Home page](docs/home.jpg)
 
-CONVERA AI is a full-stack application that simulates and prepares for real multi-agent LLM orchestration. A user enters a research question, and CONVERA's six agents collaborate through a structured workflow:
+## What it does
 
-```
-User Research Question
-        ↓
-Planning Agent
-        ↓
-Web Research Agent  ‖  Academic Research Agent
-        ↓
-Analysis Agent
-        ↓
-Verification Agent
-        ↓
-Knowledge Gap Detection → Adaptive Replanning (if needed)
-        ↓
-Synthesis Agent
-        ↓
-Final Research Report
-```
+- Splits your question into smaller searchable questions
+- Reads web pages and academic papers (Wikipedia, OpenAlex, and Tavily when a key is set)
+- Pulls out factual claims and marks each one as backed by two or more sources, or by a single source
+- Writes a structured report with inline citations, and says plainly what is uncertain
+- Streams every step to the page as it happens, so you can see what each agent is doing
 
-The system supports **adaptive iterations** — when evidence is insufficient, it automatically replans and launches additional research passes.
+![Try it now](docs/try-it.jpg)
 
 ## Features
 
-- **Multi-agent visualization** — glowing CONVERA core with six orbiting agents connected by animated communication paths
-- **0–100% live progress** — driven by structured agent lifecycle events (not a fake timer)
-- **Adaptive research loop** — visualizes knowledge gap detection and iteration replanning
-- **Evidence verification** — claims are cross-checked; conflicting evidence is surfaced transparently
-- **Sources explorer** — search, filter, and sort all gathered sources with relevance/credibility scoring
-- **Research history** — browse, reopen, and delete past investigations
-- **Structured reports** — executive summaries, key findings, evidence mappings, limitations, knowledge gaps
-- **Authentication** — email/password with Supabase Auth, protected routes, per-user data isolation
-- **Settings** — profile, password, research defaults, and LLM provider configuration UI
-- **Responsive design** — desktop-first with tablet and mobile support
-- **Accessibility** — keyboard navigation, ARIA labels, reduced-motion support
+- **Try it without signing up.** Rate limited to a few questions per hour per visitor.
+- **Accounts.** Email and password through Supabase Auth, with each user's data kept separate by row-level security.
+- **Dashboard.** Research history, saved reports, a sources explorer and settings.
+- **Day and night themes**, responsive down to phone width.
+- **Security basics.** Security headers, request size limits, rate limiting, a strict content security policy, and a startup check that refuses to run in production with a weak secret.
 
-## Tech Stack
+![Dashboard](docs/dashboard.jpg)
 
-### Frontend
-- React 18 + TypeScript
-- Vite 7
-- Tailwind CSS 3 (custom design system)
-- Framer Motion (animations)
-- React Router (routing)
-- Lucide React (icons)
-- Supabase JS (auth + data)
+![Report](docs/report.jpg)
 
-### Backend (architecture ready)
-- Python + FastAPI
-- LangGraph (multi-agent workflow)
-- SQLAlchemy + Alembic (ORM + migrations)
-- Pydantic (validation)
-- JWT + Argon2 (auth)
-- ChromaDB (vector storage / RAG)
-- FastAPI WebSockets (real-time events)
-- Pytest (testing)
+## Built with
 
-### Infrastructure
-- Docker + Docker Compose
-- Supabase (PostgreSQL + Auth + RLS)
+| Part | Tools |
+|---|---|
+| Frontend | React 18, TypeScript, Vite 7, Tailwind CSS 4, daisyUI, Framer Motion |
+| Backend | Python, FastAPI, SQLAlchemy, Pydantic |
+| AI | Groq (Llama 3.3 70B) or Google Gemini, chosen by an environment setting |
+| Search | Wikipedia, OpenAlex, Tavily |
+| Database and auth | Supabase (Postgres) |
+| Hosting | Vercel (frontend), Render (backend) |
 
-## Folder Structure
+## How the pieces fit
 
 ```
-convera-ai/
-├── src/                        # Frontend source
-│   ├── components/             # Reusable UI components
-│   │   ├── agents/             # Multi-agent visualization
-│   │   ├── auth/               # Auth layout + protected routes
-│   │   ├── brand/              # Logo
-│   │   ├── layout/             # App shell (sidebar, topbar)
-│   │   └── ui/                 # Glass cards, badges, loaders
-│   ├── context/                # Auth context
-│   ├── data/                   # Static agent definitions
-│   ├── lib/                    # Utilities (supabase client, cn)
-│   ├── pages/                  # Route pages
-│   │   ├── app/                # Dashboard, research, sources, etc.
-│   │   └── auth/               # Login, signup, forgot password
-│   ├── services/               # Data services (API + mock)
-│   ├── types/                  # Shared TypeScript types
-│   └── index.css              # Global styles + Tailwind
-├── backend/                    # Python backend
-│   ├── app/
-│   │   ├── agents/             # LangGraph workflow + agent definitions
-│   │   ├── api/                # FastAPI routes (auth, users, research)
-│   │   ├── models/             # SQLAlchemy ORM models
-│   │   ├── rag/                # Document ingestion + vector retrieval
-│   │   ├── schemas/            # Pydantic request/response schemas
-│   │   ├── security/           # Auth, validation, prompt injection
-│   │   ├── services/           # LLM + search service layers
-│   │   ├── websocket/          # WebSocket connection manager
-│   │   ├── config.py           # Environment-driven settings
-│   │   ├── database.py         # SQLAlchemy engine + session
-│   │   └── main.py             # FastAPI app entry point
-│   ├── alembic/                # Database migrations
-│   ├── tests/                  # Pytest tests
-│   ├── requirements.txt
-│   └── .env.example
-├── supabase/                   # Applied database migrations
-├── public/                     # Static assets
-├── Dockerfile
-├── docker-compose.yml
-├── SECURITY.md
-└── README.md
+Browser (Vercel)  ->  FastAPI (Render)  ->  Groq or Gemini
+        |                  |
+        |                  +->  Wikipedia / OpenAlex / Tavily
+        v
+   Supabase (auth + Postgres)
 ```
 
-## Frontend Setup
+The "Try it now" endpoint streams server-sent events: one event per agent step, then the report text token by token.
+
+## Run it on your own machine
+
+You need Node 20+ and Python 3.11.
+
+**Frontend**
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Type check
-npm run typecheck
+cp .env.example .env      # fill in your Supabase URL and publishable key
+npm run dev               # http://localhost:5173
 ```
 
-The frontend connects to Supabase automatically — environment variables are pre-configured.
-
-## Backend Setup
+**Backend**
 
 ```bash
 cd backend
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-
-# Install dependencies
+python3 -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
-
-# Configure environment
-cp .env.example .env
-# Edit .env with your database URL, JWT secret, and LLM API keys
-
-# Run database migrations
-alembic upgrade head
-
-# Start the server
-uvicorn app.main:app --reload --port 8000
+cp .env.example .env      # add your own keys
+python -m uvicorn app.main:app --reload    # http://localhost:8000
 ```
 
-## Database Setup
+Set at least one of `GROQ_API_KEY` or `GEMINI_API_KEY` in `backend/.env`. `TAVILY_API_KEY` is optional. Check `http://localhost:8000/health` to confirm the server is up.
 
-The application uses Supabase (PostgreSQL) with Row Level Security. Tables are already created via migrations:
+The SQL files for the database tables are in `supabase/migrations`. Run them in the Supabase SQL editor.
 
-- `research_projects` — user-owned research investigations
-- `sources` — gathered sources per project
-- `claims` — extracted claims with verification status
-- `agent_activities` — real-time agent event log
-- `research_iterations` — adaptive research iteration tracking
-- `reports` — generated research reports (JSONB findings/gaps)
-- `uploaded_documents` — RAG document metadata
-- `audit_logs` — security audit trail
+**Never commit your `.env` files or keys.** They are already listed in `.gitignore`.
 
-All tables have RLS enabled with ownership-scoped policies. Users can only access their own data.
+## Deploying
 
-## Environment Variables
+- **Backend on Render:** root directory `backend`, build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, Python 3.11. Set `ENVIRONMENT=production`, a long random `JWT_SECRET`, your `DATABASE_URL` (the Supabase session pooler string), your AI keys, and `CORS_ORIGINS` set to your frontend address.
+- **Frontend on Vercel:** Vite preset. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_API_URL`. The included `vercel.json` makes page links work on refresh.
 
-### Frontend (`.env`)
-```
-VITE_SUPABASE_URL=          # From your Supabase project settings
-VITE_SUPABASE_ANON_KEY=     # From your Supabase project settings
-VITE_API_URL=http://localhost:8000
-```
+## Honest limits
 
-### Backend (`backend/.env`)
-See `backend/.env.example` for the full list. Key variables:
-```
-DATABASE_URL=               # PostgreSQL connection string
-JWT_SECRET=                 # Random secret for JWT signing
-OPENAI_API_KEY=             # For LLM agent execution
-LLM_PROVIDER=openai         # openai | anthropic | google
-VECTOR_DB_PATH=             # ChromaDB storage path
-CORS_ORIGINS=               # Allowed frontend origins
-```
+- The public demo is the fully working part. The signed-in research pipeline is only partly connected to the agents.
+- The free hosting plans are slow to wake up after a quiet period.
+- Answers come from a language model plus a handful of search results, so treat them as a starting point and check the sources.
+- The Privacy and Terms pages are plain-language text, not legal advice.
 
-## API Documentation
+## What I'd do next
 
-Once the backend is running, visit `http://localhost:8000/docs` for interactive API documentation (Swagger UI).
+Connect the signed-in pipeline to the same agents, add email confirmation with a proper mail service, and add a test set that scores answers against known questions.
 
-### Key Endpoints
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | `/auth/register` | Create account |
-| POST | `/auth/login` | Sign in |
-| POST | `/auth/refresh` | Refresh access token |
-| GET | `/users/me` | Get profile |
-| POST | `/research` | Create research project |
-| GET | `/research` | List projects |
-| GET | `/research/{id}` | Get project details |
-| POST | `/research/{id}/start` | Start agent execution |
-| GET | `/research/{id}/status` | Get current status |
-| GET | `/research/{id}/sources` | Get sources |
-| GET | `/research/{id}/report` | Get generated report |
-| DELETE | `/research/{id}` | Delete project |
-| WS | `/ws/research/{id}` | Real-time agent events |
+## Author
 
-## Testing
-
-### Frontend
-```bash
-npm run build     # Type checking + build verification
-```
-
-### Backend
-```bash
-cd backend
-pytest
-```
-
-## Docker
-
-```bash
-# Build and run all services
-docker-compose up --build
-
-# Frontend: http://localhost:5173
-# Backend:  http://localhost:8000
-# DB:       localhost:5432
-```
-
-## Security
-
-See [SECURITY.md](SECURITY.md) for the full security documentation covering authentication, RLS, input validation, prompt injection prevention, secrets management, and agent safety boundaries.
-
-## Mock vs. Real Functionality
-
-CONVERA AI is designed with clear separation between UI and real AI:
-
-- **Frontend UI** — fully functional and production-quality
-- **Database + Auth** — real Supabase with RLS (live)
-- **Research API** — real CRUD operations via Supabase (live)
-- **Agent workflow** — mock event service drives the UI; real LangGraph workflow is architecturally ready in `backend/app/agents/`
-- **LLM calls** — integration points defined in `backend/app/services/llm_service.py`; activate by setting API keys in `.env`
-- **RAG** — ingestion and retrieval pipelines defined in `backend/app/rag/`; activate by running the backend with ChromaDB
-
-This allows the project to be developed and demoed end-to-end, then connected to real AI by setting environment variables — no code changes needed.
-
-## Future Improvements
-
-- Connect real LangGraph workflow to WebSocket event streaming
-- Add real web search integration (Serper/SerpAPI)
-- Add academic search (Semantic Scholar API)
-- Implement PDF/DOCX export for reports
-- Add real-time collaboration on research projects
-- Add cost tracking and budget limits per user
-- Add admin dashboard for system monitoring
+Mohsin Quaisar, final-year B.Tech student (AI and ML).
+[GitHub](https://github.com/Mohsin2106) · [LinkedIn](https://linkedin.com/in/mohsin-quaisar-a73871303)
